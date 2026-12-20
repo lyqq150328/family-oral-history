@@ -2,6 +2,9 @@
 
 家族口述史记录工具的最小可运行版本：本地 FastAPI 后端 + SQLite + 原生 HTML/CSS/JS 前端，无构建工具链，一条命令启动，浏览器打开即用。
 
+- 源码仓库：<https://github.com/lyqq150328/family-oral-history>
+- 在线演示页（GitHub Pages，纯静态样例，无需后端）：<https://lyqq150328.github.io/family-oral-history/>（对应仓库 `docs/` 目录）
+
 ## 目录结构
 
 ```
