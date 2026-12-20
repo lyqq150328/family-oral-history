@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="水墨记忆画面">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#e2e4de"/><stop offset="1" stop-color="#f4f2eb"/>
+</linearGradient>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0.5"/>
+</linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#9da6a1" stop-opacity="0.55"/><stop offset="1" stop-color="#434946" stop-opacity="0.95"/>
+</linearGradient>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0.06"/></feComponentTransfer></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<rect width="1200" height="800" fill="url(#sky)"/>
+<circle cx="860" cy="158" r="130" fill="#d4d0b9" opacity="0.16" filter="url(#soft)"/>
+<circle cx="860" cy="158" r="84" fill="#d4d0b9" opacity="0.86"/>
+<path d="M955.0,138.0 q5.4,-6.8 9.0,0 q3.6,-6.8 9.0,0" fill="none" stroke="#434946" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+<path d="M988.4,143.0 q6.4,-8.0 10.6,0 q4.3,-8.0 10.6,0" fill="none" stroke="#434946" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+<path d="M687.6,105.0 q4.5,-5.6 7.4,0 q3.0,-5.6 7.4,0" fill="none" stroke="#434946" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+<path d="M849.6,171.0 q4.5,-5.6 7.4,0 q3.0,-5.6 7.4,0" fill="none" stroke="#434946" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+<path d="M0,800 L0,296.9 Q0.0,296.9 85.7,296.5 Q171.4,296.1 171.4,296.1 Q171.4,296.1 257.1,303.2 Q342.9,310.4 342.9,310.4 Q342.9,310.4 428.6,355.2 Q514.3,400.0 514.3,400.0 Q514.3,400.0 600.0,400.0 Q685.7,400.0 685.7,400.0 Q685.7,400.0 771.4,372.2 Q857.1,344.5 857.1,344.5 Q857.1,344.5 942.9,328.1 Q1028.6,311.7 1028.6,311.7 Q1028.6,311.7 1114.3,338.7 Q1200.0,365.6 1200.0,365.6 L1200,800 Z" fill="#9da6a1" opacity="0.55"/>
+<rect x="0" y="360" width="1200" height="150" fill="url(#haze)" opacity="0.4"/>
+<path d="M0,800 L0,444.2 Q0.0,444.2 100.0,424.7 Q200.0,405.2 200.0,405.2 Q200.0,405.2 300.0,433.6 Q400.0,461.9 400.0,461.9 Q400.0,461.9 500.0,466.2 Q600.0,470.4 600.0,470.4 Q600.0,470.4 700.0,433.7 Q800.0,397.1 800.0,397.1 Q800.0,397.1 900.0,414.3 Q1000.0,431.5 1000.0,431.5 Q1000.0,431.5 1100.0,416.7 Q1200.0,401.9 1200.0,401.9 L1200,800 Z" fill="#717a76" opacity="0.78"/>
+<rect x="0" y="470" width="1200" height="120" fill="url(#haze)" opacity="0.32"/>
+<path d="M0,800 L0,522.4 Q0.0,522.4 120.0,523.1 Q240.0,523.9 240.0,523.9 Q240.0,523.9 360.0,525.9 Q480.0,528.0 480.0,528.0 Q480.0,528.0 600.0,540.0 Q720.0,551.9 720.0,551.9 Q720.0,551.9 840.0,538.1 Q960.0,524.2 960.0,524.2 Q960.0,524.2 1080.0,528.3 Q1200.0,532.4 1200.0,532.4 L1200,800 Z" fill="#434946" opacity="0.94"/>
+<g transform="translate(280,470)" opacity="0.95"><path d="M0,130 L0,64 L52,28 L52,64 L104,28 L104,64 L156,28 L156,64 L208,28 L208,64 L260,28 L260,64 L312,28 L312,130 Z" fill="#434946"/><rect x="248" y="-64" width="26" height="96" fill="#717a76"/><path d="M261,-70 q-22,-28 4,-48 q18,-16 2,-36" fill="none" stroke="#434946" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
+<rect x="22" y="74" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="70" y="74" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="118" y="74" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="166" y="74" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="214" y="74" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="262" y="74" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="22" y="104" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="70" y="104" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="118" y="104" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="166" y="104" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="214" y="104" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+<rect x="262" y="104" width="28" height="16" fill="#d4d0b9" opacity="0.9"/>
+</g>
+<path d="M0,800 L0,700 Q220,650 460,704 T920,690 T1200,712 L1200,800 Z" fill="#434946" opacity="0.9"/>
+<rect x="52" y="70" width="92" height="280" rx="4" fill="#fbf5e8" opacity="0.82"/>
+<text x="98" y="126" font-size="40" fill="#434946" opacity="0.9" text-anchor="middle" font-family="Noto Serif SC, Songti SC, STSong, SimSun, serif">张</text><text x="98" y="171" font-size="40" fill="#434946" opacity="0.9" text-anchor="middle" font-family="Noto Serif SC, Songti SC, STSong, SimSun, serif">翠</text><text x="98" y="216" font-size="40" fill="#434946" opacity="0.9" text-anchor="middle" font-family="Noto Serif SC, Songti SC, STSong, SimSun, serif">花</text>
+<text x="98" y="286" font-size="16" fill="#635452" text-anchor="middle" letter-spacing="4" font-family="Noto Serif SC, Songti SC, STSong, SimSun, serif">记忆画面</text>
+<g transform="translate(70,662)"><rect width="56" height="56" rx="6" fill="#635452" opacity="0.92"/><text x="28" y="39" font-size="30" fill="#fbf3e4" text-anchor="middle" font-family="Noto Serif SC, Songti SC, STSong, SimSun, serif">家</text></g>
+<text x="154" y="704" font-size="22" fill="#fbf3e4" opacity="0.9" letter-spacing="2" font-family="Noto Serif SC, Songti SC, STSong, SimSun, serif">张翠花是1938年生的人，老家在河南开封。她小时候家…</text>
+<rect width="1200" height="800" filter="url(#grain)" opacity="0.7"/>
+</svg>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>家声 · 家族口述史档案馆（在线演示）</title>
+  <meta name="description" content="家声 · 家族口述史档案馆：每个家庭一本独立档案库，把长辈的声音、原始转写、传记叙事与两个视角的并置放在一起看。此页为 GitHub Pages 静态演示。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23A6432B'/%3E%3Cpath d='M17 38c4-13 8-13 12 0s8 13 12 0 6-9 8-5' fill='none' stroke='%23FBF8F1' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/base.css" />
+  <link rel="stylesheet" href="assets/theme.css" />
+  <link rel="stylesheet" href="assets/demo.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="page">
+    <div class="appbar" role="region" aria-label="家庭与账户（演示）">
+      <a class="appbar-brand" href="#top" aria-label="家声 · 家族口述史档案馆">
+        <span class="appbar-seal" aria-hidden="true">家</span>
+        <span class="appbar-brand-text">
+          <strong>家声</strong>
+          <small>家族口述史档案馆</small>
+        </span>
+      </a>
+      <div class="appbar-actions">
+        <label class="family-switch">
+          <span class="field-label">当前家庭</span>
+          <select id="demo-family-select" aria-label="切换家庭（演示）">
+            <option value="1">张翠花家 · 5 段</option>
+            <option value="2">李秀兰家 · 3 段</option>
+            <option value="3">周明远家 · 2 段</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn--ghost appbar-btn" id="demo-family-new">新建家庭</button>
+        <button type="button" class="btn btn--ghost appbar-btn phone-chip" id="demo-phone-btn" data-bound="false" aria-haspopup="dialog">
+          <span class="phone-chip-dot" aria-hidden="true"></span>
+          <span id="demo-phone-label">绑定手机号</span>
+        </button>
+      </div>
+    </div>
+
+    <header class="masthead demo-anchor" id="top">
+      <div class="brand">
+        <p class="eyebrow">
+          <span>家族口述史</span>
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>Family Oral History</span>
+        </p>
+        <h1>家声<span class="h1-mark">·</span>家族口述史档案馆</h1>
+        <p class="lede">每个家庭一本独立档案库：录音、原始转写、传记叙事与两个视角的并置，都放回原处对照着看。</p>
+      </div>
+      <div class="status" data-state="online" role="status">
+        <span class="status-chip">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>在线演示 · 静态页面</span>
+        </span>
+        <span class="status-meta">GitHub Pages · 演示数据</span>
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="章节导航">
+      <a href="#demo-story"><span class="nav-index">01</span>传记生成</a>
+      <a href="#demo-compare"><span class="nav-index">02</span>对比视角</a>
+      <a href="#demo-family"><span class="nav-index">03</span>家庭与手机</a>
+      <a href="#demo-run"><span class="nav-index">04</span>本地运行</a>
+    </nav>
+
+    <p class="demo-band">
+      <span><strong>静态演示</strong>：界面与交互取自本地版「家声」，数据为样例；录音转写（讯飞听写）与大模型生成需在本机运行 FastAPI 后端。</span>
+      <span class="demo-try">可试试：拖动文字温度 · 换一波画面 · 模拟绑定手机 · 切换家庭</span>
+    </p>
+
+    <section class="overview demo-anchor" id="demo-overview" aria-label="档案概览（演示）">
+      <div class="stat">
+        <span class="stat-label">碎片总数</span>
+        <span class="stat-figure"><span class="stat-value" id="demo-stat-total">5</span><span class="stat-unit">段</span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">已转写</span>
+        <span class="stat-figure"><span class="stat-value" id="demo-stat-transcribed">5</span><span class="stat-unit">段</span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">待转写</span>
+        <span class="stat-figure"><span class="stat-value" id="demo-stat-pending">0</span><span class="stat-unit">段</span></span>
+      </div>
+      <div class="stat stat-meta">
+        <span class="stat-label">当前家庭档案库</span>
+        <span class="stat-meta-value mono" id="demo-stat-family">张翠花家</span>
+        <span class="stat-meta-sub mono" id="demo-stat-db">data/families/family_1.db</span>
+      </div>
+    </section>
+
+    <!-- 01 / 传记生成（演示） -->
+    <section class="card narrative-card demo-anchor" id="demo-story" aria-labelledby="demo-story-title">
+      <div class="card-head">
+        <div class="card-title">
+          <p class="section-index">01 <span aria-hidden="true">/</span> 传记生成</p>
+          <h2 id="demo-story-title">传记生成 · 文字温度与传记画面</h2>
+        </div>
+        <div class="card-head-meta">
+          <span class="count-badge">演示样例 · 素材 4 条</span>
+        </div>
+      </div>
+
+      <div class="warmth-row">
+        <div class="warmth-head">
+          <label class="field-label" for="demo-warmth">文字温度</label>
+          <output class="warmth-output" id="demo-warmth-output" for="demo-warmth">88 · 炽热</output>
+        </div>
+        <input type="range" class="warmth-range" id="demo-warmth" min="0" max="100" step="1" value="88" />
+        <div class="warmth-scale" aria-hidden="true">
+          <span>0 清冷 · 档案体</span>
+          <span>50 温润</span>
+          <span>100 炽热</span>
+        </div>
+        <p class="warmth-desc" id="demo-warmth-desc">浓烈而深情，可充分写出岁月里的疼惜与敬意，但意象必须落在碎片已有的事实上。拖动会同时改变下方画面的冷暖色调。</p>
+      </div>
+
+      <div class="demo-split">
+        <div class="narrative-blocks">
+          <p class="generate-meta">视角：妈妈讲外婆 · 素材 4 条（#001 #010 #011 #012） · 文字温度 88（炽热） · 手机 · 模型：演示样例</p>
+
+          <article class="narrative-block narrative-block--story">
+            <header class="narrative-block-head">
+              <h3>叙事正文</h3>
+              <p class="narrative-block-note">只使用碎片中明确出现的事实、原话和细节</p>
+            </header>
+            <div class="narrative-text">张翠花是1938年生的人，老家在河南开封。她跟我讲起小时候，说家里穷，但一家人在一起，日子过得也有滋味。她说打小跟着爹娘种地，那时候日子苦，她娘常说：“人穷志不能短，啥难处都能扛过去。”后来她进了纺织厂，一干就是30年。她也跟我讲过，进了纱厂三班倒，手上磨的全是茧子。她说：“头一个月发工钱，俺给俺娘扯了块蓝布做褂子，心里头美得很。”我小时候发高烧，她背着我走了二十里地去公社卫生院。她说那时候心里就一个念头：“娃不能有事，俺咋样都中。”</div>
+          </article>
+
+          <article class="narrative-block narrative-block--inference">
+            <header class="narrative-block-head">
+              <h3>推断与补充</h3>
+              <p class="narrative-block-note">为叙事连贯而想到、但未写入正文的内容，每条标注依据</p>
+            </header>
+            <ol class="inference-list">
+              <li>推断：正文把 #001 的“纺织厂”与 #011 的“纱厂”作为两段工作经历前后并列，碎片未明确二者是否为同一单位，也未明确先后顺序。（依据：#001、#011）</li>
+              <li>补充：正文中以“我”指代叙述者妈妈，以“她 / 张翠花”指代传主；碎片 #012 中的“你妈”即指叙述者本人，此称谓转换基于「妈妈讲外婆」的视角设定。（依据：#012）</li>
+              <li>推断：正文把碎片中“俺娘常说”的口语转为引号内原样引用，引号外人称按视角调整，未改动所指的是同一个人。（依据：#010）</li>
+            </ol>
+          </article>
+        </div>
+
+        <section class="illustration-block" aria-labelledby="demo-illustration-title">
+          <header class="illustration-head">
+            <div>
+              <h3 id="demo-illustration-title">传记画面</h3>
+              <p class="illustration-note">按叙事正文的取景母题与文字温度，生成水墨记忆画面。</p>
+            </div>
+            <button type="button" class="btn btn--ghost illustration-btn" id="demo-illustration-btn">生成画面</button>
+          </header>
+          <figure class="illustration-figure" id="demo-illustration-figure">
+            <img id="demo-illustration-img" src="assets/scenes/scene-88.svg" alt="张翠花的水墨记忆画面：纱厂与三班倒" width="1200" height="800" />
+            <figcaption class="illustration-caption" id="demo-illustration-caption">取景：纱厂与三班倒（厂 / 纱 / 纺 / 工 / 三班 / 织） · 文字温度 88（炽热） · 1200×800 矢量 SVG</figcaption>
+            <a class="illustration-download" id="demo-illustration-download" href="assets/scenes/scene-88.svg" download>下载画面 SVG</a>
+          </figure>
+        </section>
+      </div>
+    </section>
+
+    <!-- 02 / 对比视角（演示） -->
+    <section class="card compare-card demo-anchor" id="demo-compare" aria-labelledby="demo-compare-title">
+      <div class="card-head">
+        <div class="card-title">
+          <p class="section-index">02 <span aria-hidden="true">/</span> 对比视角</p>
+          <h2 id="demo-compare-title">同一组碎片 · 两个视角并置</h2>
+        </div>
+        <div class="card-head-meta">
+          <span class="count-badge">原始碎片 4 条</span>
+        </div>
+      </div>
+      <p class="compare-note">两段叙事共用同一组原始碎片（口述者「张翠花（外婆）」名下转写非空的碎片，按收录时间升序），只更换 perspective 与视角约束。心理阐释或推断不同也不做调和，并列呈现；下方始终保留原始底稿（音频 + 原始转写）供对照。</p>
+
+      <div class="demo-cols">
+        <article class="demo-col">
+          <div class="demo-col-head">
+            <span class="tag tag--perspective compare-perspective-tag">外婆自述</span>
+            <span class="compare-meta">口述者：张翠花（外婆） · 传主：张翠花 · 共用素材 4 条（#001 #010 #011 #012）</span>
+          </div>
+          <div class="narrative-text">我是张翠花，1938年生的人，老家在河南开封。小时候家里穷，但是一家人在一起日子过得也有滋味，打小跟着爹娘种地，那时候日子苦，俺娘常说人穷志不能短，啥难处都能扛过去。后来我进了纺织厂，一干就是30年。后来俺进了纱厂三班倒，手上磨的全是茧子，头一个月发工钱，俺给俺娘扯了块蓝布做褂子，心里头美得很。你妈小时候发高烧，俺背着她走了二十里地去公社卫生院，那时候俺心里就一个念头娃不能有事，俺咋样都中。</div>
+          <ol class="inference-list">
+            <li>推断：正文把“纺织厂”与“纱厂”都写成“我”的工作经历，但碎片未说明二者是否为同一单位。（依据：#001、#011）</li>
+            <li>补充：开头“我是张翠花”的姓名来自口述者字段，碎片原话中并未直接说出这三个字。（依据：口述者字段；#001）</li>
+          </ol>
+        </article>
+
+        <article class="demo-col">
+          <div class="demo-col-head">
+            <span class="tag tag--perspective compare-perspective-tag">妈妈讲外婆</span>
+            <span class="compare-meta">口述者：张翠花（外婆） · 传主：张翠花 · 共用素材 4 条（#001 #010 #011 #012）</span>
+          </div>
+          <div class="narrative-text">张翠花是1938年生人，老家在河南开封。她跟我讲起小时候，说家里穷，一家人在一起日子也有滋味。她说打小跟着爹娘种地，那时候日子苦，她娘常说“人穷志不能短，啥难处都能扛过去”。后来她说进了纺织厂，一干就是30年。她也跟我讲过，进了纱厂三班倒，手上磨的全是茧子。她说：“头一个月发工钱，俺给俺娘扯了块蓝布做褂子，心里头美得很。”我小时候发高烧，她背着我走了二十里地去公社卫生院。她说那时候心里就一个念头：“娃不能有事，俺咋样都中。”</div>
+          <ol class="inference-list">
+            <li>推断：正文按碎片收录时间 #001 → #010 → #011 → #012 排列材料，碎片本身未标注事件发生的先后，此为连贯叙事所做的编排。（依据：#001—#012）</li>
+            <li>补充：正文以“我”指代叙述者妈妈，以“她 / 张翠花”指代传主；#012 中的“你妈”即妈妈本人，此转换基于「妈妈讲外婆」的视角设定。（依据：#012）</li>
+          </ol>
+        </article>
+      </div>
+
+      <div class="demo-raw">
+        <section class="raw-drafts" aria-labelledby="demo-raw-title">
+          <div class="raw-drafts-head">
+            <h3 id="demo-raw-title">原始底稿 · 该口述者的音频与原始转写</h3>
+            <span class="raw-drafts-meta">口述者：张翠花（外婆） · 2 条样例音频（演示页仅附两段）</span>
+          </div>
+          <div class="raw-drafts-list">
+            <article class="raw-draft">
+              <div class="raw-draft-head">
+                <span class="raw-draft-id">#001</span>
+                <span class="tag tag--accent">普通话</span>
+                <time class="raw-draft-time">2026-12-20 11:58</time>
+              </div>
+              <div class="raw-draft-audio">
+                <audio controls preload="none" src="assets/audio/sample-1.wav"></audio>
+              </div>
+              <p class="raw-draft-name mono">fragment_20261220_115821_801.wav</p>
+              <p class="raw-draft-transcript">我是1938年生的人，老家在河南开封，小时候家里穷，但是一家人在一起日子过得也有滋味，后来我进了纺织厂，一干就是30年。</p>
+            </article>
+
+            <article class="raw-draft">
+              <div class="raw-draft-head">
+                <span class="raw-draft-id">#010</span>
+                <span class="tag tag--accent">河南话</span>
+                <time class="raw-draft-time">2026-12-20 12:31</time>
+              </div>
+              <div class="raw-draft-audio">
+                <audio controls preload="none" src="assets/audio/sample-2.wav"></audio>
+              </div>
+              <p class="raw-draft-name mono">fragment_20261220_123100_232.wav</p>
+              <p class="raw-draft-transcript">俺是河南开封人打小跟着爹娘种地，那时候日子苦，俺娘常说人穷志不能短，啥难处都能扛过去。</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- 03 / 家庭与手机（演示） -->
+    <section class="card family-card demo-anchor" id="demo-family" aria-labelledby="demo-family-title">
+      <div class="card-head">
+        <div class="card-title">
+          <p class="section-index">03 <span aria-hidden="true">/</span> 家庭档案</p>
+          <h2 id="demo-family-title">每个家庭，一本独立的档案库</h2>
+        </div>
+        <div class="card-head-meta">
+          <span class="count-badge" id="demo-family-count">共 3 个家庭</span>
+        </div>
+      </div>
+
+      <div class="family-layout">
+        <div class="family-sheet">
+          <dl class="family-facts">
+            <div class="family-fact">
+              <dt>当前家庭</dt>
+              <dd id="demo-family-name">张翠花家</dd>
+            </div>
+            <div class="family-fact">
+              <dt>独立数据库</dt>
+              <dd><code class="mono" id="demo-family-db">data/families/family_1.db</code></dd>
+            </div>
+            <div class="family-fact">
+              <dt>档案数量</dt>
+              <dd id="demo-family-fragments">5 段（已转写 5 段）</dd>
+            </div>
+            <div class="family-fact">
+              <dt>绑定手机</dt>
+              <dd id="demo-family-phone">未绑定</dd>
+            </div>
+          </dl>
+          <div class="family-actions">
+            <button type="button" class="btn btn--solid" id="demo-family-phone-action">绑定手机号</button>
+            <button type="button" class="btn btn--ghost" id="demo-family-create-action">新建一个家庭</button>
+          </div>
+          <p class="family-note" id="demo-family-note">当前家庭「张翠花家」使用独立数据库 data/families/family_1.db；切换家庭后，碎片列表、叙事素材与原始底稿只读写该库，各家庭数据互不相通。</p>
+        </div>
+
+        <div class="family-roster">
+          <h3>家庭名录</h3>
+          <ul class="family-list" id="demo-family-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / 本地运行 -->
+    <section class="card run-card demo-anchor" id="demo-run" aria-labelledby="demo-run-title">
+      <div class="card-head">
+        <div class="card-title">
+          <p class="section-index">04 <span aria-hidden="true">/</span> 本地运行</p>
+          <h2 id="demo-run-title">完整功能在本机运行</h2>
+        </div>
+      </div>
+      <p>仓库包含完整的 FastAPI + SQLite 后端与原生前端：每个家庭一个独立数据库、长辈一键录音、讯飞语音听写、AI 传记生成（文字温度）、本地 SVG 画面生成、对比视角并置与手机号绑定（本地演示模式）。</p>
+      <pre>git clone https://github.com/lyqq150328/family-oral-history.git
+cd family-oral-history
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt      # macOS / Linux: .venv/bin/pip install -r requirements.txt
+.venv\Scripts\python -m backend.app --port 8000 --open</pre>
+      <p class="demo-kicker" style="margin-top: 12px;">打开 http://localhost:8000 · 接口文档 http://localhost:8000/docs</p>
+    </section>
+
+    <footer class="doc-colophon">
+      <span>家声 · 家族口述史档案馆 · 静态演示页（GitHub Pages）</span>
+      <span><a href="https://github.com/lyqq150328/family-oral-history" rel="noopener">GitHub 仓库 · lyqq150328/family-oral-history</a></span>
+    </footer>
+  </div>
+
+  <!-- 演示：绑定手机号对话框 -->
+  <dialog class="app-dialog" id="demo-phone-dialog" aria-labelledby="demo-phone-title">
+    <div class="app-dialog-body">
+      <p class="section-index">手机号绑定 <span aria-hidden="true">/</span> 静态演示</p>
+      <h2 id="demo-phone-title">绑定手机号</h2>
+      <p class="app-dialog-desc">本地演示模式：尚未接入短信网关，验证码会直接显示在下方。部署到 GitHub Pages 的静态页只模拟绑定状态，不会发送短信或保存手机号。</p>
+      <p class="phone-bound-view" id="demo-phone-bound-view" hidden>
+        <span class="phone-bound-label">已绑定手机号</span>
+        <strong class="phone-bound-number mono" id="demo-phone-bound-number">—</strong>
+        <span class="phone-bound-time">静态演示状态 · 刷新后恢复未绑定</span>
+      </p>
+      <form class="phone-form" id="demo-phone-form" novalidate>
+        <label class="app-field">
+          <span class="field-label">手机号</span>
+          <div class="phone-input-row">
+            <input type="tel" id="demo-phone-number" maxlength="11" inputmode="numeric" placeholder="11 位手机号" />
+            <button type="button" class="btn btn--ghost phone-send-btn" id="demo-phone-send">获取验证码</button>
+          </div>
+        </label>
+        <label class="app-field" id="demo-phone-code-field" hidden>
+          <span class="field-label">验证码</span>
+          <input type="text" id="demo-phone-code" maxlength="6" inputmode="numeric" placeholder="6 位数字验证码" />
+        </label>
+        <p class="phone-dev-hint" id="demo-phone-hint" hidden></p>
+        <p class="app-dialog-error" id="demo-phone-error" role="alert" hidden></p>
+        <div class="app-dialog-actions">
+          <button type="button" class="btn btn--ghost" id="demo-phone-unbind" hidden>解除绑定</button>
+          <button type="button" class="btn btn--ghost" id="demo-phone-close">关闭</button>
+          <button type="submit" class="btn btn--solid" id="demo-phone-verify" hidden>验证并绑定</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 演示：新建家庭对话框 -->
+  <dialog class="app-dialog" id="demo-family-dialog" aria-labelledby="demo-family-dialog-title">
+    <form class="app-dialog-body" id="demo-family-form" novalidate>
+      <p class="section-index">新建家庭 <span aria-hidden="true">/</span> 独立档案库</p>
+      <h2 id="demo-family-dialog-title">给这个家庭起个名字</h2>
+      <p class="app-dialog-desc">本地版会创建一个独立的 SQLite 文件 <code class="mono">data/families/family_{id}.db</code>。此处为静态演示，只在页面内新增一条示例记录。</p>
+      <label class="app-field">
+        <span class="field-label">家庭名称</span>
+        <input type="text" id="demo-family-input" maxlength="30" placeholder="如：陈素珍家" />
+      </label>
+      <p class="app-dialog-error" id="demo-family-error" role="alert" hidden></p>
+      <div class="app-dialog-actions">
+        <button type="button" class="btn btn--ghost" id="demo-family-cancel">取消</button>
+        <button type="submit" class="btn btn--solid">创建家庭</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      // ---------- 文字温度 → 画面切换 ----------
+      const BANDS = [
+        [24, '清冷 · 档案体', '句子短、少形容词，像一份整理过的口述档案，情绪压在事实后面', '18'],
+        [44, '克制', '平静叙述，偶尔一处细节流露情绪，不铺陈、不感叹', '18'],
+        [64, '温润', '语气柔和，允许有节制的体贴与画面感，但不过分渲染', '55'],
+        [84, '温暖', '笔触带暖意，可写出人物之间的照拂与牵挂，用词更亲近', '88'],
+        [100, '炽热', '浓烈而深情，可充分写出岁月里的疼惜与敬意，但意象必须落在碎片已有的事实上', '88'],
+      ];
+      const info = (value) => {
+        const number = Math.max(0, Math.min(100, Number(value) || 0));
+        for (const band of BANDS) if (number <= band[0]) return { value: number, label: band[1], desc: band[2], scene: band[3] };
+        return { value: number, label: BANDS[4][1], desc: BANDS[4][2], scene: BANDS[4][3] };
+      };
+      const CAPTION_PREFIX = '取景：纱厂与三班倒（厂 / 纱 / 纺 / 工 / 三班 / 织） · 文字温度 ';
+      const syncWarmth = () => {
+        const t = info($('demo-warmth').value);
+        $('demo-warmth-output').textContent = `${t.value} · ${t.label}`;
+        $('demo-warmth-desc').textContent = `${t.desc}。拖到不同档位会切换下方画面的色调。`;
+        const file = `assets/scenes/scene-${t.scene}.svg`;
+        $('demo-illustration-img').src = file;
+        $('demo-illustration-download').href = file;
+        $('demo-illustration-caption').textContent = `${CAPTION_PREFIX}${t.value}（${t.label}） · 1200×800 矢量 SVG`;
+      };
+      $('demo-warmth').addEventListener('input', syncWarmth);
+      $('demo-illustration-btn').addEventListener('click', () => {
+        const button = $('demo-illustration-btn');
+        const img = $('demo-illustration-img');
+        button.disabled = true;
+        button.textContent = '绘制中…';
+        img.style.opacity = '0.25';
+        window.setTimeout(() => {
+          img.style.opacity = '1';
+          button.disabled = false;
+          button.textContent = '生成画面';
+          syncWarmth();
+        }, 650);
+      });
+
+      // ---------- 家庭切换（演示数据） ----------
+      const FAMILIES = [
+        { id: 1, name: '张翠花家', total: 5, transcribed: 5, db: 'data/families/family_1.db', phone: '' },
+        { id: 2, name: '李秀兰家', total: 3, transcribed: 3, db: 'data/families/family_2.db', phone: '139****6621' },
+        { id: 3, name: '周明远家', total: 2, transcribed: 1, db: 'data/families/family_3.db', phone: '' },
+      ];
+      let activeId = 1;
+      let nextFamilyId = 4;
+      const activeFamily = () => FAMILIES.find((f) => f.id === activeId);
+      const renderFamilies = () => {
+        const select = $('demo-family-select');
+        select.replaceChildren();
+        FAMILIES.forEach((f) => {
+          const option = document.createElement('option');
+          option.value = String(f.id);
+          option.textContent = `${f.name} · ${f.total} 段`;
+          select.appendChild(option);
+        });
+        select.value = String(activeId);
+        const family = activeFamily();
+        $('demo-stat-family').textContent = family.name;
+        $('demo-stat-db').textContent = family.db;
+        $('demo-stat-total').textContent = String(family.total);
+        $('demo-stat-transcribed').textContent = String(family.transcribed);
+        $('demo-stat-pending').textContent = String(family.total - family.transcribed);
+        $('demo-family-count').textContent = `共 ${FAMILIES.length} 个家庭`;
+        $('demo-family-name').textContent = family.name;
+        $('demo-family-db').textContent = family.db;
+        $('demo-family-fragments').textContent = `${family.total} 段（已转写 ${family.transcribed} 段）`;
+        $('demo-family-phone').textContent = family.phone || '未绑定';
+        $('demo-family-note').textContent = `当前家庭「${family.name}」使用独立数据库 ${family.db}；切换家庭后，碎片列表、叙事素材与原始底稿只读写该库，各家庭数据互不相通。`;
+        $('demo-phone-btn').dataset.bound = family.phone ? 'true' : 'false';
+        $('demo-phone-label').textContent = family.phone || '绑定手机号';
+        $('demo-family-phone-action').textContent = family.phone ? '管理手机号绑定' : '绑定手机号';
+        const list = $('demo-family-list');
+        list.replaceChildren();
+        FAMILIES.forEach((f) => {
+          const li = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'family-list-item';
+          button.dataset.familyId = String(f.id);
+          button.setAttribute('aria-current', f.id === activeId ? 'true' : 'false');
+          const main = document.createElement('span');
+          main.className = 'family-list-main';
+          const strong = document.createElement('strong');
+          strong.className = 'family-list-name';
+          strong.textContent = f.name;
+          const meta = document.createElement('span');
+          meta.className = 'family-list-meta';
+          meta.textContent = `${f.total} 段碎片 · 已转写 ${f.transcribed} 段 · ${f.phone || '未绑定手机'}`;
+          const db = document.createElement('code');
+          db.className = 'family-list-db mono';
+          db.textContent = f.db;
+          main.append(strong, meta, db);
+          const state = document.createElement('span');
+          state.className = 'family-list-state';
+          state.textContent = f.id === activeId ? '当前' : '切换';
+          button.append(main, state);
+          li.appendChild(button);
+          list.appendChild(li);
+        });
+        syncPhoneView();
+      };
+      $('demo-family-select').addEventListener('change', (event) => {
+        activeId = Number(event.target.value);
+        renderFamilies();
+      });
+      $('demo-family-list').addEventListener('click', (event) => {
+        const button = event.target.closest('.family-list-item');
+        if (!button) return;
+        activeId = Number(button.dataset.familyId);
+        renderFamilies();
+      });
+
+      // ---------- 手机绑定（静态模拟） ----------
+      const phone = { code: '', sent: false, bound: false, number: '' };
+      const showPhoneError = (text) => {
+        $('demo-phone-error').textContent = text || '';
+        $('demo-phone-error').hidden = !text;
+      };
+      const syncPhoneView = () => {
+        const family = activeFamily();
+        const bound = Boolean(family.phone);
+        $('demo-phone-bound-view').hidden = !bound;
+        $('demo-phone-bound-number').textContent = family.phone || '';
+        $('demo-phone-form').classList.toggle('is-bound', bound);
+        $('demo-phone-unbind').hidden = !bound;
+        $('demo-phone-verify').hidden = bound || !phone.sent;
+      };
+      const openPhone = () => {
+        phone.sent = false;
+        phone.code = '';
+        showPhoneError('');
+        $('demo-phone-hint').hidden = true;
+        $('demo-phone-code-field').hidden = true;
+        $('demo-phone-number').value = '';
+        $('demo-phone-number').disabled = Boolean(activeFamily().phone);
+        $('demo-phone-send').disabled = Boolean(activeFamily().phone);
+        $('demo-phone-send').textContent = '获取验证码';
+        syncPhoneView();
+        $('demo-phone-dialog').showModal();
+      };
+      $('demo-phone-btn').addEventListener('click', openPhone);
+      $('demo-family-phone-action').addEventListener('click', openPhone);
+      $('demo-phone-close').addEventListener('click', () => $('demo-phone-dialog').close());
+      $('demo-phone-send').addEventListener('click', () => {
+        const number = $('demo-phone-number').value.replace(/\s+/g, '');
+        if (!/^1[3-9]\d{9}$/.test(number)) {
+          showPhoneError('请输入正确的 11 位大陆手机号。');
+          return;
+        }
+        showPhoneError('');
+        phone.sent = true;
+        phone.code = '246810';
+        phone.number = number;
+        $('demo-phone-code-field').hidden = false;
+        $('demo-phone-code').value = phone.code;
+        $('demo-phone-hint').hidden = false;
+        $('demo-phone-hint').textContent = '静态演示验证码：246810（真实本地版会写入 data/phone_bind.log 并回显）';
+        $('demo-phone-send').disabled = true;
+        $('demo-phone-send').textContent = '已发送';
+        syncPhoneView();
+      });
+      $('demo-phone-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!phone.sent) return;
+        if ($('demo-phone-code').value.trim() !== phone.code) {
+          showPhoneError('验证码不正确，演示验证码为 246810。');
+          return;
+        }
+        showPhoneError('');
+        const family = activeFamily();
+        family.phone = `${phone.number.slice(0, 3)}****${phone.number.slice(-4)}`;
+        $('demo-phone-hint').hidden = true;
+        renderFamilies();
+      });
+      $('demo-phone-unbind').addEventListener('click', () => {
+        activeFamily().phone = '';
+        renderFamilies();
+      });
+
+      // ---------- 新建家庭（演示） ----------
+      $('demo-family-new').addEventListener('click', () => {
+        $('demo-family-input').value = '';
+        $('demo-family-error').hidden = true;
+        $('demo-family-dialog').showModal();
+        $('demo-family-input').focus();
+      });
+      $('demo-family-create-action').addEventListener('click', () => $('demo-family-new').click());
+      $('demo-family-cancel').addEventListener('click', () => $('demo-family-dialog').close());
+      $('demo-family-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const name = $('demo-family-input').value.trim();
+        if (!name) {
+          $('demo-family-error').textContent = '请填写家庭名称。';
+          $('demo-family-error').hidden = false;
+          return;
+        }
+        if (FAMILIES.some((f) => f.name === name)) {
+          $('demo-family-error').textContent = `已存在同名家庭「${name}」。`;
+          $('demo-family-error').hidden = false;
+          return;
+        }
+        const id = nextFamilyId++;
+        FAMILIES.push({ id, name, total: 0, transcribed: 0, db: `data/families/family_${id}.db`, phone: '' });
+        activeId = id;
+        $('demo-family-dialog').close();
+        renderFamilies();
+      });
+
+      renderFamilies();
+      syncWarmth();
+    })();
+  </script>
+</body>
+</html>

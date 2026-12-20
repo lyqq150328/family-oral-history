@@ -1,0 +1,219 @@
+/* GitHub Pages 静态演示页的补充样式（复用 frontend 的 base.css + theme.css） */
+
+body {
+  padding-bottom: 48px;
+}
+
+.demo-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid rgba(162, 63, 41, 0.28);
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(162, 63, 41, 0.07), rgba(162, 63, 41, 0.02));
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+
+.demo-band strong {
+  font-family: var(--font-serif);
+  letter-spacing: 0.04em;
+  color: var(--accent-deep);
+}
+
+.demo-band code,
+.doc-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.demo-anchor {
+  scroll-margin-top: 120px;
+}
+
+.demo-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 28px);
+  padding: 18px clamp(20px, 3vw, 32px) clamp(22px, 3vw, 30px);
+}
+
+.demo-split .illustration-block {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.demo-split .illustration-head {
+  align-items: center;
+}
+
+.demo-split .raw-drafts {
+  margin-top: 0;
+}
+
+.demo-kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.demo-try {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-head);
+  color: var(--ink-soft);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.demo-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px clamp(20px, 3vw, 32px) clamp(22px, 3vw, 30px);
+}
+
+.demo-flow article {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fdfaf4;
+}
+
+.demo-flow h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.demo-flow p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.demo-flow .demo-step {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--accent-deep);
+}
+
+.run-card {
+  padding: 18px clamp(20px, 3vw, 32px) clamp(22px, 3vw, 30px);
+}
+
+.run-card pre {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f6f0e3;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.run-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.demo-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 22px);
+  padding: 16px clamp(20px, 3vw, 32px) 0;
+}
+
+.demo-col {
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fdfaf4;
+}
+
+.demo-col-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.demo-col .narrative-text {
+  font-size: 15.5px;
+  line-height: 1.95;
+}
+
+.demo-col .inference-list {
+  margin: 10px 0 0;
+  padding-left: 1.25em;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+.demo-col .inference-list li + li {
+  margin-top: 6px;
+}
+
+.demo-raw {
+  padding: 0 clamp(20px, 3vw, 32px) clamp(22px, 3vw, 30px);
+}
+
+.demo-raw .raw-drafts {
+  margin-top: 0;
+}
+
+.doc-colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.doc-colophon a {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .demo-split,
+  .demo-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

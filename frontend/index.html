@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>家声 · 家族口述史档案馆</title>
+  <meta name="description" content="家声 · 家族口述史：每个家庭一个独立档案库，把长辈的声音、原始转写与传记叙事放在一起。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23A6432B'/%3E%3Cpath d='M17 38c4-13 8-13 12 0s8 13 12 0 6-9 8-5' fill='none' stroke='%23FBF8F1' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="page">
+    <!-- 第 8 轮：顶部工作条 —— 当前家庭（独立数据库）切换、新建家庭、手机号绑定 -->
+    <div class="appbar" role="region" aria-label="家庭与账户">
+      <a class="appbar-brand" href="#top" aria-label="家声 · 家族口述史档案馆">
+        <span class="appbar-seal" aria-hidden="true">家</span>
+        <span class="appbar-brand-text">
+          <strong>家声</strong>
+          <small>家族口述史档案馆</small>
+        </span>
+      </a>
+      <div class="appbar-actions">
+        <label class="family-switch">
+          <span class="field-label">当前家庭</span>
+          <select id="family-select" aria-label="切换家庭"></select>
+        </label>
+        <button type="button" class="btn btn--ghost appbar-btn" id="family-new-btn">新建家庭</button>
+        <button type="button" class="btn btn--ghost appbar-btn phone-chip" id="phone-bind-btn" data-bound="false" aria-haspopup="dialog">
+          <span class="phone-chip-dot" aria-hidden="true"></span>
+          <span id="phone-bind-label">绑定手机号</span>
+        </button>
+      </div>
+    </div>
+
+    <header class="masthead" id="top">
+      <div class="brand">
+        <p class="eyebrow">
+          <span>家族口述史</span>
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>Family Oral History</span>
+        </p>
+        <h1>家声<span class="h1-mark">·</span>家族口述史档案馆</h1>
+        <p class="lede">每个家庭一本独立档案库：录音、原始转写、传记叙事与两个视角的并置，都放回原处对照着看。</p>
+      </div>
+
+      <div class="status" id="status" data-state="online" role="status" aria-live="polite">
+        <span class="status-chip">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">后端已运行</span>
+        </span>
+        <span class="status-meta">FastAPI · SQLite · <span class="mono">127.0.0.1:8000</span></span>
+      </div>
+    </header>
+
+    <!-- 章节导航：滚动时吸顶，长页面里随时跳到录音 / 档案 / 叙事 / 对比 / 家庭 -->
+    <nav class="section-nav" aria-label="章节导航">
+      <a href="#recorder-entry"><span class="nav-index">01</span>一键录音</a>
+      <a href="#archive-card"><span class="nav-index">02</span>碎片档案</a>
+      <a href="#narrative-card"><span class="nav-index">03</span>传记叙事</a>
+      <a href="#compare-card"><span class="nav-index">04</span>对比视角</a>
+      <a href="#family-card"><span class="nav-index">05</span>家庭与手机</a>
+    </nav>
+
+    <section class="overview" aria-label="档案概览">
+      <div class="stat">
+        <span class="stat-label">碎片总数</span>
+        <span class="stat-figure"><span class="stat-value" id="stat-total">0</span><span class="stat-unit">段</span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">已转写</span>
+        <span class="stat-figure"><span class="stat-value" id="stat-transcribed">0</span><span class="stat-unit">段</span></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">待转写</span>
+        <span class="stat-figure"><span class="stat-value" id="stat-pending">0</span><span class="stat-unit">段</span></span>
+      </div>
+      <div class="stat stat-meta">
+        <span class="stat-label">当前家庭档案库</span>
+        <span class="stat-meta-value mono" id="stat-family">张翠花家</span>
+        <span class="stat-meta-sub mono" id="stat-db">data/families/family_1.db</span>
+      </div>
+    </section>
+
+    <section class="recorder-entry" id="recorder-entry" aria-labelledby="recorder-entry-title">
+      <div class="recorder-entry-copy">
+        <p class="section-index">01 <span aria-hidden="true">/</span> 一键录音</p>
+        <h2 id="recorder-entry-title">长辈一键录音</h2>
+        <p class="recorder-entry-desc">
+          先替长辈填好是谁在讲、从谁的视角讲、说的是哪种话，再把设备交给他。进入后屏幕上只剩方言标签和一个圆按钮：点一下开始说，再点一下结束；停止后自动保存，不用打字确认。
+        </p>
+      </div>
+
+      <div class="recorder-entry-controls">
+        <div class="preset-fields">
+          <label class="preset-field">
+            <span class="field-label">口述者</span>
+            <input
+              type="text"
+              id="preset-speaker"
+              name="speaker"
+              maxlength="40"
+              placeholder="如：李秀兰 · 教师"
+              autocomplete="off"
+            />
+          </label>
+          <label class="preset-field">
+            <span class="field-label">视角</span>
+            <input
+              type="text"
+              id="preset-perspective"
+              name="perspective"
+              maxlength="40"
+              placeholder="如：妈妈讲外婆"
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        <fieldset class="dialect-picker">
+          <legend class="field-label">方言预设</legend>
+          <div class="dialect-options">
+            <label class="dialect-option">
+              <input type="radio" name="elder-dialect" value="mandarin" data-label="普通话" checked />
+              <span>普通话</span>
+            </label>
+            <label class="dialect-option">
+              <input type="radio" name="elder-dialect" value="henanese" data-label="河南话" />
+              <span>河南话</span>
+            </label>
+            <label class="dialect-option">
+              <input type="radio" name="elder-dialect" value="sichuanese" data-label="四川话" />
+              <span>四川话</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button type="button" class="enter-elder-btn" id="enter-elder-btn">
+          <span>进入长辈模式</span>
+          <span class="enter-elder-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
+
+    <main class="card" id="archive-card">
+      <div class="card-head">
+        <div class="card-title">
+          <p class="section-index">02 <span aria-hidden="true">/</span> 档案列表</p>
+          <h2>碎片列表</h2>
+        </div>
+        <div class="card-head-meta">
+          <span class="list-note" id="list-note" role="status" aria-live="polite"></span>
+          <span class="count-badge" id="count-badge">0 条</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="fragments-table">
+          <caption class="visually-hidden">家族口述史声音碎片列表（按收录时间倒序）</caption>
+          <colgroup>
+            <col class="col-id" />
+            <col class="col-playback" />
+            <col class="col-transcript" />
+            <col class="col-speaker" />
+            <col class="col-perspective" />
+            <col class="col-dialect" />
+            <col class="col-time" />
+            <col class="col-actions" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">编号</th>
+              <th scope="col">录音回放</th>
+              <th scope="col">转写文本</th>
+              <th scope="col">口述者</th>
+              <th scope="col">视角</th>
+              <th scope="col">方言</th>
+              <th scope="col">收录时间</th>
+              <th scope="col" class="th-actions">操作</th>
+            </tr>
+          </thead>
+          <tbody id="fragments-body"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="empty-state">
+        <div class="waveform" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="empty-title">还没有口述碎片</p>
+        <p class="empty-desc">
+          <span class="mono">fragments</span> 表已就绪。进入长辈模式录一段，停止后会自动保存并出现在这张表里，每条记录都带可回放的音频。
+        </p>
+        <code class="empty-code">GET /api/fragments <span aria-hidden="true">→</span> []</code>
+      </div>
+    </main>
+
+    <!-- 第 6 轮：AI 叙事生成 —— 按视角聚合碎片 → 大语言模型 → 分两块展示，不与碎片列表融合 -->
+    <section class="card narrative-card" id="narrative-card" aria-labelledby="narrative-card-title">
+      <div class="card-head">
+        <div class="card-title">
+          <p class="section-index">03 <span aria-hidden="true">/</span> 传记生成</p>
+          <h2 id="narrative-card-title">传记生成</h2>
+        </div>
+        <div class="card-head-meta">
+          <span class="count-badge" id="generate-material-badge">素材 0 条</span>
+        </div>
+      </div>
+
+      <form class="generate-form" id="generate-form" autocomplete="off" novalidate>
+        <label class="generate-field">
+          <span class="field-label">视角（只聚合该视角下转写非空的碎片）</span>
+          <input
+            type="text"
+            id="generate-perspective"
+            name="perspective"
+            maxlength="40"
+            list="perspective-options"
+            placeholder="如：外孙讲外婆"
+          />
+          <datalist id="perspective-options"></datalist>
+        </label>
+        <button type="submit" class="btn btn--solid generate-btn" id="generate-btn">生成传记</button>
+      </form>
+
+      <!-- 第 8 轮：文字温度（只调节语气、节奏与用词冷暖，不改变事实边界） -->
+      <div class="warmth-row">
+        <div class="warmth-head">
+          <label class="field-label" for="generate-warmth">文字温度</label>
+          <output class="warmth-output" id="generate-warmth-output" for="generate-warmth">55 · 温润</output>
+        </div>
+        <input type="range" class="warmth-range" id="generate-warmth" min="0" max="100" step="1" value="55" />
+        <div class="warmth-scale" aria-hidden="true">
+          <span>0 清冷 · 档案体</span>
+          <span>50 温润</span>
+          <span>100 炽热</span>
+        </div>
+        <p class="warmth-desc" id="generate-warmth-desc"></p>
+      </div>
+
+      <p class="generate-hint" id="generate-hint" role="status" aria-live="polite">
+        后端取出该视角下所有 transcript 非空的碎片，按收录时间拼接为素材，调用已配置的大语言模型生成；返回的「叙事正文」与「推断与补充」分两块展示，不合并。
+      </p>
+      <p class="generate-error" id="generate-error" role="alert" hidden></p>
+
+      <div class="generate-result" id="generate-result" hidden>
+        <p class="generate-meta" id="generate-meta"></p>
+        <p class="generate-warning" id="generate-warning" hidden></p>
+
+        <div class="narrative-blocks">
+          <article class="narrative-block narrative-block--story" aria-labelledby="narrative-story-title">
+            <header class="narrative-block-head">
+              <h3 id="narrative-story-title">叙事正文</h3>
+              <p class="narrative-block-note">只应包含碎片中明确出现的事实、原话和细节</p>
+            </header>
+            <div class="narrative-text" id="narrative-text"></div>
+          </article>
+
+          <article class="narrative-block narrative-block--inference" aria-labelledby="narrative-inference-title">
+            <header class="narrative-block-head">
+              <h3 id="narrative-inference-title">推断与补充</h3>
+              <p class="narrative-block-note">为叙事连贯而想到、但未写入正文的内容，每条标注推断 / 补充及依据</p>
+            </header>
+            <ol class="inference-list" id="inference-list"></ol>
+          </article>
+        </div>
+
+        <!-- 第 8 轮：传记画面 —— 由叙事正文的取景母题 + 文字温度生成本地 SVG 水墨画面 -->
+        <section class="illustration-block" aria-labelledby="illustration-title">
+          <header class="illustration-head">
+            <div>
+              <h3 id="illustration-title">传记画面</h3>
+              <p class="illustration-note">按叙事正文的取景母题（河、田、纱厂、老屋…）与当前文字温度，配一幅水墨记忆画面。</p>
+            </div>
+            <button type="button" class="btn btn--ghost illustration-btn" id="illustration-btn">生成画面</button>
+          </header>
+          <p class="illustration-error" id="illustration-error" role="alert" hidden></p>
+          <p class="illustration-placeholder" id="illustration-placeholder">生成叙事正文后，可在此为这段叙事配一幅画面。</p>
+          <figure class="illustration-figure" id="illustration-figure" hidden>
+            <img id="illustration-img" alt="传记水墨画面" width="1200" height="800" />
+            <figcaption class="illustration-caption" id="illustration-caption"></figcaption>
+            <a class="illustration-download" id="illustration-download" download>下载画面 SVG</a>
+          </figure>
+        </section>
+      </div>
+    </section>
+
+    <!-- 第 7 轮：对比视角 —— 同一口述者的同一组原始碎片，分别用两个 perspective 生成并排展示 -->
+    <section class="card compare-card" id="compare-card" aria-labelledby="compare-card-title">
+      <div class="card-head">
+        <div class="card-title">
+          <p class="section-index">04 <span aria-hidden="true">/</span> 对比视角</p>
+          <h2 id="compare-card-title">同一组碎片 · 两个视角并置</h2>
+        </div>
+        <div class="card-head-meta">
+          <span class="count-badge" id="compare-fragment-badge">原始碎片 0 条</span>
+        </div>
+      </div>
+
+      <div class="compare-setup">
+        <label class="compare-field">
+          <span class="field-label">口述者（同一组原始碎片）</span>
+          <input
+            type="text"
+            id="compare-speaker"
+            name="compare_speaker"
+            maxlength="80"
+            list="compare-speaker-options"
+            placeholder="如：张翠花（外婆）"
+            autocomplete="off"
+          />
+          <datalist id="compare-speaker-options"></datalist>
+        </label>
+        <label class="compare-field">
+          <span class="field-label">人物姓名（传主，叙事优先用姓名指称）</span>
+          <input
+            type="text"
+            id="compare-subject-name"
+            name="compare_subject_name"
+            maxlength="40"
+            placeholder="如：张翠花"
+            autocomplete="off"
+          />
+        </label>
+      </div>
+      <p class="compare-note" id="compare-note" role="status" aria-live="polite">
+        两段叙事共用同一组原始碎片（该口述者名下 transcript 非空的碎片，按收录时间升序），只更换 perspective 与视角约束。心理阐释或推断不同也不做调和，并列呈现；下方始终保留原始底稿（音频 + 原始转写）供对照。
+      </p>
+      <div class="compare-warmth">
+        <label class="field-label" for="compare-warmth">文字温度（两个视角共用）</label>
+        <input type="range" class="warmth-range warmth-range--compact" id="compare-warmth" min="0" max="100" step="1" value="55" />
+        <output class="warmth-output" id="compare-warmth-output" for="compare-warmth">55 · 温润</output>
+      </div>
+
+      <div class="compare-columns" id="compare-columns">
+        <!-- 栏 A：视角 A -->
+        <div class="compare-column" data-slot="a">
+          <form class="compare-perspective-form" id="compare-form-a" autocomplete="off" novalidate>
+            <label class="compare-field compare-field--perspective">
+              <span class="field-label">视角 A</span>
+              <input
+                type="text"
+                id="compare-perspective-a"
+                name="perspective_a"
+                maxlength="40"
+                value="外婆自述"
+                placeholder="如：外婆自述"
+              />
+            </label>
+            <button type="submit" class="btn btn--solid compare-generate-btn" id="compare-btn-a">生成视角 A</button>
+          </form>
+          <p class="compare-error" id="compare-error-a" role="alert" hidden></p>
+
+          <div class="compare-result" id="compare-result-a" hidden>
+            <div class="compare-result-head">
+              <span class="tag tag--perspective compare-perspective-tag" id="compare-tag-a"></span>
+              <span class="compare-meta" id="compare-meta-a"></span>
+            </div>
+            <p class="compare-warning" id="compare-warning-a" hidden></p>
+            <details class="compare-rule" id="compare-rule-details-a">
+              <summary>本次视角约束（提示词片段）</summary>
+              <p id="compare-rule-a"></p>
+            </details>
+            <div class="compare-block compare-block--story">
+              <h4>叙事正文</h4>
+              <div class="narrative-text" id="compare-narrative-a"></div>
+            </div>
+            <div class="compare-block compare-block--inference">
+              <h4>推断与补充</h4>
+              <ol class="inference-list" id="compare-inferences-a"></ol>
+            </div>
+          </div>
+
+          <div class="compare-placeholder" id="compare-placeholder-a">
+            <p class="compare-placeholder-title" id="compare-placeholder-title-a">尚未生成视角 A</p>
+            <p class="compare-placeholder-note" id="compare-placeholder-note-a">点击「生成视角 A」，与另一视角共用同一组原始碎片，只更换视角约束。</p>
+          </div>
+        </div>
+
+        <!-- 栏 B：视角 B -->
+        <div class="compare-column" data-slot="b">
+          <form class="compare-perspective-form" id="compare-form-b" autocomplete="off" novalidate>
+            <label class="compare-field compare-field--perspective">
+              <span class="field-label">视角 B</span>
+              <input
+                type="text"
+                id="compare-perspective-b"
+                name="perspective_b"
+                maxlength="40"
+                value="妈妈讲外婆"
+                placeholder="如：妈妈讲外婆"
+              />
+            </label>
+            <button type="submit" class="btn btn--solid compare-generate-btn" id="compare-btn-b">生成视角 B</button>
+          </form>
+          <p class="compare-error" id="compare-error-b" role="alert" hidden></p>
+
+          <div class="compare-result" id="compare-result-b" hidden>
+            <div class="compare-result-head">
+              <span class="tag tag--perspective compare-perspective-tag" id="compare-tag-b"></span>
+              <span class="compare-meta" id="compare-meta-b"></span>
+            </div>
+            <p class="compare-warning" id="compare-warning-b" hidden></p>
+            <details class="compare-rule" id="compare-rule-details-b">
+              <summary>本次视角约束（提示词片段）</summary>
+              <p id="compare-rule-b"></p>
+            </details>
+            <div class="compare-block compare-block--story">
+              <h4>叙事正文</h4>
+              <div class="narrative-text" id="compare-narrative-b"></div>
+            </div>
+            <div class="compare-block compare-block--inference">
+              <h4>推断与补充</h4>
+              <ol class="inference-list" id="compare-inferences-b"></ol>
+            </div>
+          </div>
+
+          <div class="compare-placeholder" id="compare-placeholder-b">
+            <p class="compare-placeholder-title" id="compare-placeholder-title-b">尚未生成视角 B</p>
+            <p class="compare-placeholder-note" id="compare-placeholder-note-b">点击「生成视角 B」，与另一视角共用同一组原始碎片，只更换视角约束。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 并排视图下方：始终保留该口述者的原始碎片（音频 + 原始转写） -->
+      <section class="raw-drafts" aria-labelledby="raw-drafts-title">
+        <div class="raw-drafts-head">
+          <h3 id="raw-drafts-title">原始底稿 · 该口述者的音频与原始转写</h3>
+          <span class="raw-drafts-meta" id="raw-drafts-meta"></span>
+        </div>
+        <div class="raw-drafts-list" id="raw-drafts-list"></div>
+        <p class="raw-drafts-empty" id="raw-drafts-empty" hidden>选择口述者后，这里显示其音频与原始转写。</p>
+      </section>
+    </section>
+
+    <!-- 本地配置：讯飞语音听写凭据存后端 SQLite settings 表，密钥只用掩码回显 -->
+    <section class="settings-card" aria-labelledby="settings-title">
+      <details class="settings-details" id="settings-details">
+        <summary class="settings-summary">
+          <span class="settings-summary-main">
+            <span class="section-index">配置 <span aria-hidden="true">/</span> 讯飞听写</span>
+            <span class="settings-title" id="settings-title">语音转写凭据</span>
+          </span>
+          <span class="settings-state" id="settings-state" data-state="warn">
+            <span class="settings-state-dot" aria-hidden="true"></span>
+            <span id="settings-state-text">正在读取配置…</span>
+          </span>
+        </summary>
+
+        <form class="settings-form" id="settings-form" autocomplete="off" novalidate>
+          <p class="settings-desc">
+            录音保存后，后端会读取 WAV 的 PCM 数据，通过 WebSocket 调用讯飞「语音听写（流式版）」把普通话或方言转成文字。三项凭据只保存在本机 <code class="mono">data/fragments.db</code> 的 <code class="mono">settings</code> 表（或项目根目录 <code class="mono">.env</code> / 环境变量），不会写进前端代码；页面只回显掩码。
+          </p>
+          <div class="settings-fields">
+            <label class="settings-field">
+              <span class="field-label">APPID</span>
+              <input type="text" id="xfyun-appid" name="app_id" maxlength="64" placeholder="讯飞开放平台应用的 APPID" spellcheck="false" />
+            </label>
+            <label class="settings-field">
+              <span class="field-label">APIKey</span>
+              <input type="password" id="xfyun-apikey" name="api_key" maxlength="128" placeholder="粘贴 APIKey" autocomplete="new-password" spellcheck="false" />
+            </label>
+            <label class="settings-field">
+              <span class="field-label">APISecret</span>
+              <input type="password" id="xfyun-apisecret" name="api_secret" maxlength="128" placeholder="粘贴 APISecret" autocomplete="new-password" spellcheck="false" />
+            </label>
+          </div>
+          <div class="settings-actions">
+            <button type="submit" class="btn btn--solid settings-save-btn" id="settings-save-btn">保存到本地</button>
+            <span class="settings-hint" id="settings-hint" role="status" aria-live="polite">密钥输入框留空表示保持原值不变。</span>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <!-- 本地配置：大语言模型（OpenAI 兼容 Chat Completions）配置，存后端 settings 表 -->
+    <section class="settings-card" aria-labelledby="llm-settings-title">
+      <details class="settings-details" id="llm-settings-details">
+        <summary class="settings-summary">
+          <span class="settings-summary-main">
+            <span class="section-index">配置 <span aria-hidden="true">/</span> 大语言模型</span>
+            <span class="settings-title" id="llm-settings-title">OpenAI 兼容接口</span>
+          </span>
+          <span class="settings-state" id="llm-settings-state" data-state="warn">
+            <span class="settings-state-dot" aria-hidden="true"></span>
+            <span id="llm-settings-state-text">正在读取配置…</span>
+          </span>
+        </summary>
+
+        <form class="settings-form" id="llm-settings-form" autocomplete="off" novalidate>
+          <p class="settings-desc">
+            「生成传记」会把同一视角、转写非空的碎片拼接为素材，调用这里的 OpenAI 兼容 Chat Completions 接口（默认请求 <code class="mono">{base_url}/chat/completions</code>；也可直接填写完整接口地址）。三项只保存在本机 <code class="mono">data/fragments.db</code> 的 <code class="mono">settings</code> 表（或环境变量 <code class="mono">LLM_BASE_URL</code> / <code class="mono">LLM_API_KEY</code> / <code class="mono">LLM_MODEL</code> / 项目根目录 <code class="mono">.env</code>），页面只回显 api_key 掩码。
+          </p>
+          <div class="settings-fields">
+            <label class="settings-field">
+              <span class="field-label">base_url</span>
+              <input type="url" id="llm-base-url" name="base_url" maxlength="256" placeholder="如 https://api.openai.com/v1" spellcheck="false" />
+            </label>
+            <label class="settings-field">
+              <span class="field-label">api_key</span>
+              <input type="password" id="llm-api-key" name="api_key" maxlength="256" placeholder="粘贴 API Key（本地模型可留空）" autocomplete="new-password" spellcheck="false" />
+            </label>
+            <label class="settings-field">
+              <span class="field-label">model</span>
+              <input type="text" id="llm-model" name="model" maxlength="128" placeholder="如 gpt-4o-mini" spellcheck="false" />
+            </label>
+          </div>
+          <div class="settings-actions">
+            <button type="submit" class="btn btn--solid settings-save-btn" id="llm-settings-save-btn">保存到本地</button>
+            <span class="settings-hint" id="llm-settings-hint" role="status" aria-live="polite">密钥输入框留空表示保持原值不变。</span>
+          </div>
+        </form>
+      </details>
+    </section>
+
+    <!-- 第 8 轮：家庭档案 —— 每个家庭独立 SQLite 库 + 手机号绑定入口 -->
+    <section class="card family-card" id="family-card" aria-labelledby="family-card-title">
+      <div class="card-head">
+        <div class="card-title">
+          <p class="section-index">05 <span aria-hidden="true">/</span> 家庭档案</p>
+          <h2 id="family-card-title">每个家庭，一本独立的档案库</h2>
+        </div>
+        <div class="card-head-meta">
+          <span class="count-badge" id="family-count-badge">共 1 个家庭</span>
+        </div>
+      </div>
+
+      <div class="family-layout">
+        <div class="family-sheet">
+          <dl class="family-facts">
+            <div class="family-fact">
+              <dt>当前家庭</dt>
+              <dd id="family-fact-name">—</dd>
+            </div>
+            <div class="family-fact">
+              <dt>独立数据库</dt>
+              <dd><code class="mono" id="family-fact-db">—</code></dd>
+            </div>
+            <div class="family-fact">
+              <dt>档案数量</dt>
+              <dd id="family-fact-count">—</dd>
+            </div>
+            <div class="family-fact">
+              <dt>绑定手机</dt>
+              <dd id="family-fact-phone">未绑定</dd>
+            </div>
+          </dl>
+          <div class="family-actions">
+            <button type="button" class="btn btn--solid" id="family-phone-action">绑定手机号</button>
+            <button type="button" class="btn btn--ghost" id="family-create-action">新建一个家庭</button>
+          </div>
+          <p class="family-note" id="family-note">
+            切换家庭后，碎片列表、叙事素材与原始底稿都会改用该家庭自己的数据库；不同家庭的数据互不相通。
+          </p>
+        </div>
+
+        <div class="family-roster">
+          <h3>家庭名录</h3>
+          <ul class="family-list" id="family-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <span>本地运行 · 数据仅保存在本机</span>
+      <span class="colophon-sep" aria-hidden="true">/</span>
+      <span>接口 <code class="mono">http://localhost:8000/api/fragments</code></span>
+    </footer>
+  </div>
+
+  <!-- 长辈一键录音：全屏覆盖层，只显示方言标签 + 超大圆形录音按钮 -->
+  <div class="elder-screen" id="elder-screen" role="dialog" aria-modal="true" aria-label="长辈一键录音" hidden>
+    <div class="elder-inner">
+      <p class="elder-dialect"><span id="elder-dialect-label">普通话</span></p>
+
+      <button type="button" class="record-btn" id="record-btn" data-state="idle" aria-pressed="false" aria-label="开始录音">
+        <span class="record-ring" aria-hidden="true"></span>
+        <span class="record-ring record-ring--delay" aria-hidden="true"></span>
+        <span class="record-core">
+          <span class="record-glyph" aria-hidden="true">
+            <svg class="glyph-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor" stroke="none"></rect>
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path>
+              <path d="M12 17.5V21"></path>
+              <path d="M8.5 21h7"></path>
+            </svg>
+            <svg class="glyph-stop" viewBox="0 0 24 24">
+              <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"></rect>
+            </svg>
+            <svg class="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 12.5l5 5L19.5 7"></path>
+            </svg>
+          </span>
+          <span class="record-text" id="record-btn-text">开始</span>
+        </span>
+      </button>
+
+      <div class="record-slot">
+        <div class="record-readout" id="record-readout" hidden>
+          <span class="record-timer" id="record-timer">00:00</span>
+          <div class="volume-meter" aria-hidden="true">
+            <span class="volume-fill" id="volume-fill"></span>
+          </div>
+        </div>
+        <p class="elder-error" id="elder-error" role="alert" hidden></p>
+        <button type="button" class="btn btn--ghost retry-save-btn" id="retry-save-btn" hidden>重试保存</button>
+      </div>
+
+      <p class="visually-hidden" id="elder-live" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- 第 3 步：保存（录音停止后自动上传，保存成功后进入；可立即回放并返回列表） -->
+  <div class="save-screen" id="save-screen" role="dialog" aria-modal="true" aria-labelledby="save-title" hidden>
+    <div class="save-inner">
+      <p class="section-index save-index">03 <span aria-hidden="true">/</span> 保存</p>
+      <div class="save-seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 12.5l5 5L19.5 7"></path>
+        </svg>
+      </div>
+      <h2 id="save-title">已记下</h2>
+      <p class="save-desc">这段话已经存入档案，随时可以回放。</p>
+
+      <div class="save-player">
+        <audio id="save-audio" controls preload="metadata"></audio>
+        <p class="save-player-name mono" id="save-audio-name">—</p>
+      </div>
+
+      <dl class="save-facts">
+        <div class="save-fact">
+          <dt>编号</dt>
+          <dd id="save-id">—</dd>
+        </div>
+        <div class="save-fact">
+          <dt>方言</dt>
+          <dd id="save-dialect">—</dd>
+        </div>
+        <div class="save-fact">
+          <dt>口述者</dt>
+          <dd id="save-speaker">—</dd>
+        </div>
+        <div class="save-fact">
+          <dt>视角</dt>
+          <dd id="save-perspective">—</dd>
+        </div>
+        <div class="save-fact">
+          <dt>时长</dt>
+          <dd id="save-duration">00:00</dd>
+        </div>
+        <div class="save-fact">
+          <dt>大小</dt>
+          <dd id="save-size">0 KB</dd>
+        </div>
+      </dl>
+      <p class="save-format mono">WAV · 16kHz · 16bit · 单声道 PCM</p>
+
+      <div class="save-actions">
+        <button type="button" class="btn btn--ghost" id="save-again-btn">再录一段</button>
+        <button type="button" class="btn btn--solid" id="save-exit-btn">返回档案</button>
+      </div>
+
+      <p class="save-code-wrap">控制台查看当前录音：<code class="save-code">console.log(blob.size, blob.type)</code></p>
+    </div>
+  </div>
+
+  <!-- 家属端：编辑口述者 / 视角 / 方言（长辈模式与保存页不显示，转写文本不可编辑） -->
+  <div class="edit-modal" id="edit-modal" role="dialog" aria-modal="true" aria-labelledby="edit-title" hidden>
+    <div class="edit-backdrop" id="edit-backdrop" aria-hidden="true"></div>
+    <div class="edit-panel" role="document">
+      <div class="edit-head">
+        <div>
+          <p class="section-index">编辑 <span aria-hidden="true">/</span> 档案字段</p>
+          <h2 id="edit-title">修改碎片信息</h2>
+        </div>
+        <button type="button" class="edit-close" id="edit-close-btn" aria-label="关闭编辑面板">×</button>
+      </div>
+
+      <form class="edit-form" id="edit-form" autocomplete="off" novalidate>
+        <p class="edit-desc">
+          这里只修改口述者、视角、方言三个标签；<strong>转写文本保持讯飞原始结果</strong>，不会被改写或润色。留空可清除口述者 / 视角标签。
+        </p>
+
+        <label class="edit-field">
+          <span class="field-label">口述者</span>
+          <input type="text" id="edit-speaker" name="speaker" maxlength="40" placeholder="如：李秀兰 · 退休教师" autocomplete="off" />
+          <span class="edit-count"><span id="edit-speaker-count">0</span>/40</span>
+        </label>
+
+        <label class="edit-field">
+          <span class="field-label">视角</span>
+          <input type="text" id="edit-perspective" name="perspective" maxlength="40" placeholder="如：妈妈讲外婆" autocomplete="off" />
+          <span class="edit-count"><span id="edit-perspective-count">0</span>/40</span>
+        </label>
+
+        <label class="edit-field">
+          <span class="field-label">方言</span>
+          <select id="edit-dialect" name="dialect">
+            <option value="mandarin">普通话</option>
+            <option value="henanese">河南话</option>
+            <option value="sichuanese">四川话</option>
+          </select>
+        </label>
+
+        <p class="edit-message" id="edit-message" role="alert" hidden></p>
+
+        <div class="edit-actions">
+          <button type="button" class="btn btn--ghost edit-cancel-btn" id="edit-cancel-btn">取消</button>
+          <button type="submit" class="btn btn--solid edit-save-btn" id="edit-save-btn">保存修改</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 新建家庭：创建 data/families/family_{id}.db -->
+  <dialog class="app-dialog" id="family-dialog" aria-labelledby="family-dialog-title">
+    <form class="app-dialog-body" id="family-form" autocomplete="off" novalidate>
+      <p class="section-index">新建家庭 <span aria-hidden="true">/</span> 独立档案库</p>
+      <h2 id="family-dialog-title">给这个家庭起个名字</h2>
+      <p class="app-dialog-desc">
+        保存后会为它创建一个独立的 SQLite 文件 <code class="mono">data/families/family_{id}.db</code>；碎片、叙事素材与原始底稿都只属于这个家庭。
+      </p>
+      <label class="app-field">
+        <span class="field-label">家庭名称</span>
+        <input type="text" id="family-name-input" maxlength="30" placeholder="如：李秀兰家" />
+      </label>
+      <p class="app-dialog-error" id="family-dialog-error" role="alert" hidden></p>
+      <div class="app-dialog-actions">
+        <button type="button" class="btn btn--ghost" id="family-cancel-btn">取消</button>
+        <button type="submit" class="btn btn--solid" id="family-save-btn">创建家庭</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 绑定手机号：本地演示模式（验证码写日志并直接回显） -->
+  <dialog class="app-dialog" id="phone-dialog" aria-labelledby="phone-dialog-title">
+    <div class="app-dialog-body">
+      <p class="section-index">手机号绑定 <span aria-hidden="true">/</span> 认领家庭档案</p>
+      <h2 id="phone-dialog-title">绑定手机号</h2>
+      <p class="app-dialog-desc">
+        本地演示模式：尚未接入短信网关，验证码会直接显示在下方，同时写入 <code class="mono">data/phone_bind.log</code>。
+      </p>
+
+      <p class="phone-bound-view" id="phone-bound-view" hidden>
+        <span class="phone-bound-label">已绑定手机号</span>
+        <strong class="phone-bound-number mono" id="phone-bound-number">—</strong>
+        <span class="phone-bound-time" id="phone-bound-time"></span>
+      </p>
+
+      <form class="phone-form" id="phone-form" autocomplete="off" novalidate>
+        <label class="app-field">
+          <span class="field-label">手机号</span>
+          <div class="phone-input-row">
+            <input type="tel" id="phone-number" maxlength="11" inputmode="numeric" placeholder="11 位手机号" />
+            <button type="button" class="btn btn--ghost phone-send-btn" id="phone-send-btn">获取验证码</button>
+          </div>
+        </label>
+        <label class="app-field" id="phone-code-field" hidden>
+          <span class="field-label">验证码</span>
+          <input type="text" id="phone-code" maxlength="6" inputmode="numeric" placeholder="6 位数字验证码" />
+        </label>
+        <p class="phone-dev-hint" id="phone-dev-hint" role="status" hidden></p>
+        <p class="app-dialog-error" id="phone-dialog-error" role="alert" hidden></p>
+        <div class="app-dialog-actions">
+          <button type="button" class="btn btn--ghost" id="phone-unbind-btn" hidden>解除绑定</button>
+          <button type="button" class="btn btn--ghost" id="phone-close-btn">关闭</button>
+          <button type="submit" class="btn btn--solid" id="phone-verify-btn" hidden>验证并绑定</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+  <script src="recorder.js"></script>
+</body>
+</html>
